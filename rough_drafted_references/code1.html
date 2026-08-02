@@ -1,0 +1,176 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>Perspective Correction Preview</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#ffffff",
+                        "inverse-surface": "#e3e2e7",
+                        "surface-container-high": "#292a2e",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed-variant": "#474646",
+                        "tertiary-fixed-dim": "#c8c6c8",
+                        "on-tertiary-fixed": "#1b1b1d",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-surface-variant": "#c4c7c8",
+                        "primary-container": "#e2e2e2",
+                        "surface-container": "#1e1f23",
+                        "tertiary": "#ffffff",
+                        "on-surface": "#e3e2e7",
+                        "primary-fixed": "#e2e2e2",
+                        "on-tertiary-container": "#656466",
+                        "background": "#121317",
+                        "surface-tint": "#c6c6c7",
+                        "inverse-primary": "#5d5f5f",
+                        "surface-container-highest": "#343539",
+                        "tertiary-container": "#e4e2e4",
+                        "surface": "#121317",
+                        "outline": "#8e9192",
+                        "primary-fixed-dim": "#c6c6c7",
+                        "on-primary-fixed-variant": "#454747",
+                        "tertiary-fixed": "#e4e2e4",
+                        "outline-variant": "#444748",
+                        "surface-dim": "#121317",
+                        "secondary": "#c9c6c5",
+                        "inverse-on-surface": "#2f3034",
+                        "on-primary-container": "#636565",
+                        "surface-variant": "#343539",
+                        "surface-container-lowest": "#0d0e12",
+                        "surface-container-low": "#1a1b1f",
+                        "secondary-container": "#4a4949",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#474649",
+                        "surface-bright": "#38393d",
+                        "on-tertiary": "#303032",
+                        "on-background": "#e3e2e7",
+                        "on-secondary": "#313030",
+                        "error": "#ffb4ab",
+                        "secondary-fixed-dim": "#c9c6c5",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-secondary-container": "#bab8b7",
+                        "on-error": "#690005",
+                        "on-primary": "#2f3131",
+                        "on-primary-fixed": "#1a1c1c"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "stack-md": "16px",
+                        "margin-page": "16px",
+                        "gutter": "12px",
+                        "stack-lg": "24px",
+                        "stack-sm": "8px",
+                        "touch-target": "44px"
+                    },
+                    "fontFamily": {
+                        "body-sm": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "400" }],
+                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Checkerboard pattern to represent empty canvas/bleed areas */
+        .canvas-bg {
+            background-color: #0d0e12;
+            background-image: 
+                linear-gradient(45deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.02) 75%, rgba(255, 255, 255, 0.02)), 
+                linear-gradient(45deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.02) 75%, rgba(255, 255, 255, 0.02));
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        /* Simulate the perspective correction clip */
+        .corrected-perspective {
+            clip-path: polygon(4% 6%, 96% 2%, 98% 100%, 2% 98%);
+            transition: all 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface w-full h-screen overflow-hidden relative font-body-sm selection:bg-primary-container selection:text-on-primary-container">
+<!-- Main Canvas Area -->
+<main class="absolute inset-0 z-0 canvas-bg flex items-center justify-center p-margin-page">
+<!-- The corrected image demonstrating the perspective shift and bleed areas -->
+<div class="relative w-full max-w-4xl max-h-[80vh] aspect-[4/5] md:aspect-video mx-auto">
+<img class="w-full h-full object-cover corrected-perspective shadow-2xl opacity-90 hover:opacity-100 transition-opacity duration-300" data-alt="A striking, perfectly corrected architectural photograph of a brutalist concrete building under dramatic high-key, soft white lighting. The perspective is flawlessly vertical, demonstrating professional architectural photography standards. The minimalist aesthetic is emphasized by generous negative space and a sophisticated palette of deep blacks, slate greys, and pristine whites. The mood is serene, authoritative, and technologically advanced, fitting seamlessly into a dark-mode, minimalist-glassmorphic digital editing workspace." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_-SHy1QdHvTyFx0RNsgtESCDqcvCf6uGxrHJk4A888UTOaQ9ZhqrB1sKe3kUZBcXv87rdH-kcbi3Hvwhmv0gA39QEgdZXlASFqLgGXlDhVeapLo2rQXwDwRFE9DDHi5fDHrVmBHApMJ85nMfGppE3MAixExE76UGeVZdZkoICelJ7B22BIia2GmBH6FNW3QN6dRNpJHlFdZq0pSNgj893ImGVQijB4MRHjN1JU5Bi5KZKcDD8A9y8VQ" style="clip-path: polygon(4% 6%, 96% 2%, 98% 100%, 2% 98%); transform: scale(1);">
+<!-- Subtle grid overlay during interaction (hidden by default, revealed via JS if needed, kept for structural high-end feel) -->
+<div class="absolute inset-0 border border-white/5 pointer-events-none corrected-perspective flex flex-col justify-between">
+<div class="w-full h-[1px] bg-white/5 mt-[33%]"></div>
+<div class="w-full h-[1px] bg-white/5 mb-[33%]"></div>
+</div>
+<div class="absolute inset-0 border border-white/5 pointer-events-none corrected-perspective flex justify-between">
+<div class="w-[1px] h-full bg-white/5 ml-[33%]"></div>
+<div class="w-[1px] h-full bg-white/5 mr-[33%]"></div>
+</div>
+</div>
+</main>
+<!-- Top Navigation (TopAppBar) -->
+<!-- Follows JSON mandate for structure but styled seamlessly for purely image-focused view -->
+
+<!-- Floating Action Button (Download) -->
+<div class="fixed bottom-[112px] right-margin-page z-40">
+<button aria-label="Download Image" class="flex items-center justify-center w-[56px] h-[56px] rounded-full bg-primary text-on-primary shadow-xl hover:opacity-90 active:scale-95 transition-transform duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">download</span>
+</button>
+</div>
+<!-- Bottom Tool Dock (BottomNavBar) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-center pb-stack-lg px-margin-page">
+<div class="fixed bottom-stack-lg left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-md rounded-full bg-[rgba(28,28,30,0.8)] backdrop-blur-xl border border-white/10 shadow-xl flex items-center justify-around px-4 py-2 font-label-sm text-label-sm">
+<!-- Inactive Tool: cloud_upload -->
+<button class="flex items-center justify-center text-on-surface-variant w-touch-target h-touch-target hover:bg-white/5 active:scale-95 transition-transform rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">cloud_upload</span>
+</button>
+<!-- Inactive Tool: tune -->
+<button class="flex items-center justify-center text-on-surface-variant w-touch-target h-touch-target hover:bg-white/5 active:scale-95 transition-transform rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">tune</span>
+</button>
+<!-- Active Tool: aspect_ratio (Perspective) -->
+<button class="flex items-center justify-center bg-white/10 text-primary rounded-full w-touch-target h-touch-target transition-opacity duration-200 hover:bg-white/5 active:scale-95">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">aspect_ratio</span>
+</button>
+</div>
+</nav>
+<script>
+        // Micro-interaction for subtle entry animation of the corrected perspective
+        document.addEventListener('DOMContentLoaded', () => {
+            const img = document.querySelector('.corrected-perspective');
+            // Start slightly less corrected
+            img.style.clipPath = 'polygon(2% 3%, 98% 1%, 99% 99%, 1% 97%)';
+            img.style.transform = 'scale(0.98)';
+            
+            // Snap to perfectly corrected position
+            setTimeout(() => {
+                img.style.clipPath = 'polygon(4% 6%, 96% 2%, 98% 100%, 2% 98%)';
+                img.style.transform = 'scale(1)';
+            }, 100);
+        });
+    </script>
+
+
+</body></html>

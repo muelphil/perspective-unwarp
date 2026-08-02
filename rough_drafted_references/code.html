@@ -1,0 +1,395 @@
+<!DOCTYPE html><html class="dark" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Edit Perspective</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary": "#ffffff",
+                      "inverse-surface": "#e3e2e7",
+                      "surface-container-high": "#292a2e",
+                      "error-container": "#93000a",
+                      "on-secondary-fixed-variant": "#474646",
+                      "tertiary-fixed-dim": "#c8c6c8",
+                      "on-tertiary-fixed": "#1b1b1d",
+                      "secondary-fixed": "#e5e2e1",
+                      "on-surface-variant": "#c4c7c8",
+                      "primary-container": "#e2e2e2",
+                      "surface-container": "#1e1f23",
+                      "tertiary": "#ffffff",
+                      "on-surface": "#e3e2e7",
+                      "primary-fixed": "#e2e2e2",
+                      "on-tertiary-container": "#656466",
+                      "background": "#121317",
+                      "surface-tint": "#c6c6c7",
+                      "inverse-primary": "#5d5f5f",
+                      "surface-container-highest": "#343539",
+                      "tertiary-container": "#e4e2e4",
+                      "surface": "#121317",
+                      "outline": "#8e9192",
+                      "primary-fixed-dim": "#c6c6c7",
+                      "on-primary-fixed-variant": "#454747",
+                      "tertiary-fixed": "#e4e2e4",
+                      "outline-variant": "#444748",
+                      "surface-dim": "#121317",
+                      "secondary": "#c9c6c5",
+                      "inverse-on-surface": "#2f3034",
+                      "on-primary-container": "#636565",
+                      "surface-variant": "#343539",
+                      "surface-container-lowest": "#0d0e12",
+                      "surface-container-low": "#1a1b1f",
+                      "secondary-container": "#4a4949",
+                      "on-error-container": "#ffdad6",
+                      "on-tertiary-fixed-variant": "#474649",
+                      "surface-bright": "#38393d",
+                      "on-tertiary": "#303032",
+                      "on-background": "#e3e2e7",
+                      "on-secondary": "#313030",
+                      "error": "#ffb4ab",
+                      "secondary-fixed-dim": "#c9c6c5",
+                      "on-secondary-fixed": "#1c1b1b",
+                      "on-secondary-container": "#bab8b7",
+                      "on-error": "#690005",
+                      "on-primary": "#2f3131",
+                      "on-primary-fixed": "#1a1c1c"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "unit": "4px",
+                      "stack-md": "16px",
+                      "margin-page": "16px",
+                      "gutter": "12px",
+                      "stack-lg": "24px",
+                      "stack-sm": "8px",
+                      "touch-target": "44px"
+              },
+              "fontFamily": {
+                      "body-sm": [
+                              "Inter"
+                      ],
+                      "label-caps": [
+                              "Inter"
+                      ],
+                      "display-lg": [
+                              "Inter"
+                      ],
+                      "headline-md": [
+                              "Inter"
+                      ],
+                      "body-lg": [
+                              "Inter"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "letterSpacing": "0",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-caps": [
+                              "11px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.06em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-md": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "letterSpacing": "0",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body {
+            background-color: #0A0A0A; /* Canvas color */
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Prevent scrolling during edit */
+        }
+        
+        .glass-panel {
+            background-color: rgba(28, 28, 30, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        
+        /* Perspective grid styling */
+        .perspective-line {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+        
+        .perspective-handle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: transparent;
+            border: 2px solid white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .perspective-handle:active {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+        
+        .perspective-edge-handle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: white;
+            border-radius: 2px;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .dim-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, 20% 20%, 20% 80%, 80% 80%, 80% 20%, 20% 20%); /* Default clip path, updated via JS */
+            z-index: 5;
+        }
+        
+        /* Minimalist slider */
+        .minimal-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            border-radius: 2px;
+        }
+        
+        .minimal-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        
+        .minimal-slider:active::-webkit-slider-thumb {
+            transform: scale(1.6);
+        }
+    </style>
+</head>
+<body class="bg-background text-primary antialiased h-screen w-screen flex flex-col items-center justify-center relative bg-surface-container-lowest">
+<!-- Top App Bar (Small Center Aligned) - Hidden on desktop, used for global actions -->
+<div class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-page h-touch-target bg-transparent hidden md:flex">
+<button aria-label="Cancel" class="w-touch-target h-touch-target flex items-center justify-center text-primary hover:opacity-80 active:scale-95 transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">close</span>
+</button>
+<div class="font-label-sm text-label-sm text-primary flex-1 text-center hidden">
+<!-- No header text as per design system -->
+</div>
+<button aria-label="Apply" class="w-touch-target h-touch-target flex items-center justify-center text-primary hover:opacity-80 active:scale-95 transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">check</span>
+</button>
+</div>
+<!-- Main Workspace Area -->
+<main class="w-full h-full relative overflow-hidden flex items-center justify-center">
+<!-- Image Container -->
+<div class="relative w-full max-w-4xl h-full max-h-[80vh] flex items-center justify-center p-4">
+<!-- The Image to Edit -->
+<img class="max-w-full max-h-full object-contain pointer-events-none" data-alt="A striking, high-contrast black and white architectural photograph of a brutalist concrete building looking straight up. The perspective is heavily distorted, creating a sense of dramatic scale and imposing weight. The lighting highlights the rough texture of the concrete against a pitch-black sky, fitting a minimalist, dark-mode aesthetic focused on precision and raw forms." id="targetImage" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAudv8dg5hlPwgQzdqNkVZu0g7iW5bgjSn6y0PcqrJvQkqBfX6fjeCy4xGZOPO99UUV-HUGS_CoNrxUpF_CivkS76sfyJVKg8vXAH3Kh1PvkjJ-a9TPLPN3lHpb5lm4nMTyGaG6woA77COzmiz5MLaHFk2wkonzVNVus6PSsGdMeWXLph97R5ta07pLURSaCh3FqCkxe0fxtREr94gMD2EagtfpRJ724hOfaXF1jS6I7gKgSeGHsuO96A">
+<!-- Perspective Overlay Container (matches image dimensions) -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 max-w-3xl" id="perspectiveContainer">
+<!-- Dimmed background outside crop area -->
+<div class="dim-overlay bg-black/60" id="dimOverlay"></div>
+<!-- Guidelines / Grid -->
+<!-- Top edge -->
+<div class="perspective-line h-[1px] origin-left" id="lineTop" style="background-color: white; height: 2px; width: 2px; opacity: 1; box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 4px;"></div>
+<!-- Right edge -->
+<div class="perspective-line w-[1px] origin-top" id="lineRight" style="background-color: white; height: 2px; width: 2px; opacity: 1; box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 4px;"></div>
+<!-- Bottom edge -->
+<div class="perspective-line h-[1px] origin-left" id="lineBottom" style="background-color: white; height: 2px; width: 2px; opacity: 1; box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 4px;"></div>
+<!-- Left edge -->
+<div class="perspective-line w-[1px] origin-top" id="lineLeft" style="background-color: white; height: 2px; width: 2px; opacity: 1; box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 4px;"></div>
+<!-- Internal Grid Lines (Subtle) -->
+<div class="perspective-line h-[1px] origin-left opacity-30" id="gridH1" style="background-color: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 2px;" data-stitch-orig-opacity="1"></div>
+<div class="perspective-line h-[1px] origin-left opacity-30" id="gridH2" style="background-color: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 2px;" data-stitch-orig-opacity="1"></div>
+<div class="perspective-line w-[1px] origin-top opacity-30" id="gridV1" style="background-color: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 2px;" data-stitch-orig-opacity="1"></div>
+<div class="perspective-line w-[1px] origin-top opacity-30" id="gridV2" style="background-color: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 2px;" data-stitch-orig-opacity="1"></div>
+<!-- Corner Handles -->
+<div class="perspective-handle left-[20%] top-[20%] bg-white" id="handleTL" style="width: 12px; height: 12px; background-color: white; border-width: medium; border-style: none; border-color: currentcolor; border-image: none;"></div>
+<div class="perspective-handle left-[80%] top-[20%] bg-white" id="handleTR" style="width: 12px; height: 12px; background-color: white; border-width: medium; border-style: none; border-color: currentcolor; border-image: none;"></div>
+<div class="perspective-handle left-[80%] top-[80%] bg-white" id="handleBR" style="width: 12px; height: 12px; background-color: white; border-width: medium; border-style: none; border-color: currentcolor; border-image: none;"></div>
+<div class="perspective-handle left-[20%] top-[80%] bg-white" id="handleBL" style="width: 12px; height: 12px; background-color: white; border-width: medium; border-style: none; border-color: currentcolor; border-image: none;"></div>
+<!-- Edge Midpoint Handles -->
+<div class="perspective-edge-handle left-[50%] top-[20%]" id="handleTopMid" style="width: 24px; height: 6px; border-radius: 9999px; background-color: white;"></div>
+<div class="perspective-edge-handle left-[80%] top-[50%]" id="handleRightMid" style="width: 6px; height: 24px; border-radius: 9999px; background-color: white;"></div>
+<div class="perspective-edge-handle left-[50%] top-[80%]" id="handleBottomMid" style="width: 24px; height: 6px; border-radius: 9999px; background-color: white;"></div>
+<div class="perspective-edge-handle left-[20%] top-[50%]" id="handleLeftMid" style="width: 6px; height: 24px; border-radius: 9999px; background-color: white;"></div>
+</div>
+<!-- Instruction Toast (Fades out) -->
+<div class="absolute bottom-32 left-1/2 -translate-x-1/2 glass-panel px-6 py-3 rounded-full border border-white/10 transition-opacity duration-1000 z-40" id="instructionToast" style="opacity: 0;">
+<p class="font-body-sm text-body-sm text-primary tracking-wide">Adjust the four corners of the object.</p>
+</div>
+</div>
+</main>
+<!-- Side/Bottom Tool Dock for specific edit controls -->
+<!-- On desktop this could be a side panel, on mobile a bottom sheet. Here it's a floating glass panel -->
+<div class="fixed bottom-32 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-sm glass-panel border border-white/10 rounded-xl p-4 z-40 hidden md:block">
+<div class="flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Vertical</span>
+<span class="font-label-sm text-label-sm text-primary">0</span>
+</div>
+<input class="minimal-slider" max="100" min="-100" type="range" value="0">
+<div class="flex items-center justify-between mt-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Horizontal</span>
+<span class="font-label-sm text-label-sm text-primary">0</span>
+</div>
+<input class="minimal-slider" max="100" min="-100" type="range" value="0">
+</div>
+<div class="flex justify-between mt-6 border-t border-white/10 pt-4">
+<button class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors">RESET</button>
+<button class="font-label-caps text-label-caps text-primary hover:opacity-80 transition-opacity">AUTO FIX</button>
+</div>
+</div>
+<!-- BottomNavBar (Icons Only) -->
+<!-- From Shared Components JSON -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-center pb-stack-lg px-margin-page md:hidden">
+<div class="fixed bottom-stack-lg left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-md rounded-full bg-[rgba(28,28,30,0.8)] backdrop-blur-xl border border-white/10 shadow-xl flex items-center justify-around px-2 py-2">
+<!-- Inactive: cloud_upload (Upload/Export intent) -->
+<button class="flex items-center justify-center text-on-surface-variant w-touch-target h-touch-target hover:bg-white/5 active:scale-95 transition-transform rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">cloud_upload</span>
+</button>
+<!-- Active: tune (Edit intent) -->
+<button class="flex items-center justify-center bg-white/10 text-primary rounded-full w-touch-target h-touch-target transition-opacity duration-200 active:scale-95">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">tune</span>
+</button>
+<!-- Inactive: aspect_ratio (Crop intent) -->
+<button class="flex items-center justify-center text-on-surface-variant w-touch-target h-touch-target hover:bg-white/5 active:scale-95 transition-transform rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">aspect_ratio</span>
+</button>
+</div>
+</nav>
+<!-- Script for basic interaction setup (visual only, not full perspective math for simplicity) -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Fade out instruction toast after 3 seconds
+            setTimeout(() => {
+                const toast = document.getElementById('instructionToast');
+                if(toast) toast.style.opacity = '0';
+            }, 3000);
+
+            // Simple visual update for lines connecting corners (mockup logic)
+            const updateLines = () => {
+                const p = {
+                    tl: {x: 20, y: 20},
+                    tr: {x: 80, y: 20},
+                    br: {x: 80, y: 80},
+                    bl: {x: 20, y: 80}
+                };
+                
+                const container = document.getElementById('perspectiveContainer');
+                const w = container.offsetWidth;
+                const h = container.offsetHeight;
+
+                // Function to draw line between two percentage points
+                const drawLine = (id, p1, p2) => {
+                    const el = document.getElementById(id);
+                    if(!el) return;
+                    
+                    const x1 = (p1.x / 100) * w;
+                    const y1 = (p1.y / 100) * h;
+                    const x2 = (p2.x / 100) * w;
+                    const y2 = (p2.y / 100) * h;
+                    
+                    const length = Math.sqrt((x2-x1)*(x2-x1) + (y2-y1)*(y2-y1));
+                    const angle = Math.atan2(y2-y1, x2-x1) * 180 / Math.PI;
+                    
+                    el.style.left = `${p1.x}%`;
+                    el.style.top = `${p1.y}%`;
+                    el.style.width = `${length}px`;
+                    el.style.height = '1px';
+                    el.style.transform = `rotate(${angle}deg)`;
+                };
+
+                drawLine('lineTop', p.tl, p.tr);
+                drawLine('lineRight', p.tr, p.br);
+                drawLine('lineBottom', p.bl, p.br); // draw from left to right for consistency
+                drawLine('lineLeft', p.tl, p.bl);
+
+                // Update dim overlay clip path
+                const dim = document.getElementById('dimOverlay');
+                if(dim) {
+                    dim.style.clipPath = `polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${p.tl.x}% ${p.tl.y}%, ${p.bl.x}% ${p.bl.y}%, ${p.br.x}% ${p.br.y}%, ${p.tr.x}% ${p.tr.y}%, ${p.tl.x}% ${p.tl.y}%)`;
+                }
+            };
+
+            // Initial call
+            // updateLines(); // Commented out as CSS positioning handles the static initial state better for this mockup without relying on resize observers.
+        });
+    </script>
+
+
+</body></html>
