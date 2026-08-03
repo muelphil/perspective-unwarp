@@ -95,7 +95,7 @@ defineEmits<{
   pointer-events: auto;
   max-width: 540px;
   width: 100%;
-  justify-content: center;
+  justify-content: space-around;
 }
 
 .nav-pill {

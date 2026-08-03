@@ -93,7 +93,7 @@ export async function setImage(file: File) {
   try {
     const { image, format, width, height, dataUrl } = await loadImageFromFile(file);
 
-    imageInfo.value = { dataUrl, format, width, height };
+    imageInfo.value = { dataUrl, format, width, height, fileName: file.name };
     originalImage = image;
 
     const scaled = downsampleImage(image, appConfig.editing.maxEditingSize);

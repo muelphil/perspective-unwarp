@@ -5,7 +5,7 @@ import {
 } from '@/stores/useAppState';
 import { computeHomography } from '@/core/perspective/homography';
 import { warpImageOptimized, type WarpResult } from '@/core/perspective/warp';
-import { getCorrectedRect } from '@/core/perspective/geometry';
+import { getCorrectedRect, makeQuadConvex } from '@/core/perspective/geometry';
 import { canvasToBlob } from '@/core/image/imageUtils';
 import type { Quadrilateral } from '@/types/image';
 
@@ -34,7 +34,10 @@ export async function perspectiveWarp(progressCallback?: (pct: number) => void):
 
   if (progressCallback) progressCallback(10);
 
-  const rect = getCorrectedRect(origQuad);
+  // Ensure quad is convex — homography cannot correctly map concave shapes
+  const convOrigQuad = makeQuadConvex(origQuad);
+
+  const rect = getCorrectedRect(convOrigQuad);
   const dstW = rect.width;
   const dstH = rect.height;
 
@@ -47,11 +50,11 @@ export async function perspectiveWarp(progressCallback?: (pct: number) => void):
 
   if (progressCallback) progressCallback(20);
 
-  const H = computeHomography(origQuad, dstPts);
+  const H = computeHomography(convOrigQuad, dstPts);
 
   if (progressCallback) progressCallback(30);
 
-  const result = warpImageOptimized(originalImage, H, origQuad, dstW, dstH);
+  const result = warpImageOptimized(originalImage, H, convOrigQuad, dstW, dstH);
 
   if (progressCallback) progressCallback(90);
 
@@ -104,8 +107,11 @@ export async function downloadResult(format: 'png' | 'jpeg'): Promise<void> {
 
     const blob = await canvasToBlob(exportCanvas, format);
     const ext = format === 'png' ? 'png' : 'jpg';
+    const baseName = imageInfo.value?.fileName
+      ? imageInfo.value.fileName.replace(/\.[^.]+$/, '')
+      : 'perspective-corrected';
+    const filename = `${baseName}-unwarped.${ext}`;
     const url = URL.createObjectURL(blob);
-    const filename = `perspective-corrected.${ext}`;
 
     // On touch devices, a.click() on transient <a> elements can be silently blocked
     // by iOS Safari and some Android browsers. Use a more robust approach:

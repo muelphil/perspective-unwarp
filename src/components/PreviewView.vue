@@ -238,8 +238,6 @@ async function handleDownload() {
   downloadLoading.value = false;
 }
 
-window.addEventListener('app-download', handleDownload);
-
 function handleCropModeChange() {
   cropPreview(false);
   previewW = previewCanvas.value!.width;
@@ -255,6 +253,7 @@ let needsRender = true;
 
 onMounted(async () => {
   await nextTick();
+  window.addEventListener('app-download', handleDownload);
 
   const container = containerRef.value;
   if (container) {
@@ -284,6 +283,7 @@ onBeforeUnmount(() => {
   if (rafId) cancelAnimationFrame(rafId);
   cleanupGestures?.();
   setOnStateChange(null);
+  window.removeEventListener('app-download', handleDownload);
   leavePreview();
 });
 

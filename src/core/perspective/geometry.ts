@@ -165,3 +165,95 @@ export function isQuadrilateralSelfIntersecting(quad: Quadrilateral): boolean {
          segIntersect(quad[0], quad[1], quad[3], quad[0]) ||
          segIntersect(quad[1], quad[2], quad[3], quad[0]);
 }
+
+/**
+ * Check if a quadrilateral is concave (has one reflex angle > 180°).
+ * Uses cross products of consecutive edge vectors. For a convex quad,
+ * all cross products have the same sign. If signs differ, a corner is reflex.
+ * Returns the index of the reflex corner if concave, -1 if convex.
+ */
+export function findReflexCorner(quad: Quadrilateral): number {
+  // Cross product of edges at each vertex
+  // Edge from (i-1)→i and i→(i+1), cross product of the two direction vectors
+  const signs: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    const prev = (i + 3) % 4;
+    const next = (i + 1) % 4;
+    const e1x = quad[i].x - quad[prev].x;
+    const e1y = quad[i].y - quad[prev].y;
+    const e2x = quad[next].x - quad[i].x;
+    const e2y = quad[next].y - quad[i].y;
+    const cross = e1x * e2y - e1y * e2x;
+    signs.push(cross > 0 ? 1 : cross < 0 ? -1 : 0);
+  }
+
+  // If any zero, treat as convex (near-flat angle)
+  const hasPositive = signs.some(s => s > 0);
+  const hasNegative = signs.some(s => s < 0);
+  if (!hasPositive || !hasNegative) return -1; // convex or near-convex
+
+  // Find the reflex corner (the one with opposite sign)
+  const majority = signs.filter(s => s > 0).length >= 2 ? 1 : -1;
+  for (let i = 0; i < 4; i++) {
+    if (signs[i] !== 0 && signs[i] !== majority) return i;
+  }
+  return -1;
+}
+
+/**
+ * Project the reflex corner of a concave quad onto the line formed by its
+ * two non-neighbor corners, making the quad convex.
+ * Returns a new Quadrilateral with the reflex corner projected.
+ */
+export function makeQuadConvex(quad: Quadrilateral): Quadrilateral {
+  const reflexIdx = findReflexCorner(quad);
+  if (reflexIdx === -1) return quad;
+
+  // The reflex corner is at reflexIdx. Its two neighbors are at (reflexIdx-1) and (reflexIdx+1).
+  // The diagonal that passes through the reflex corner connects the two non-adjacent vertices:
+  // (reflexIdx + 2) % 4. The reflex corner should be projected onto the segment from
+  // (reflexIdx+3)%4 to (reflexIdx+1)%4 — but actually, we project it onto the line connecting
+  // the two corners that are NOT the reflex corner or its neighbors.
+  //
+  // Actually, the reflex corner has two neighbors. The diagonal of the quad that the reflex
+  // corner should lie on is the segment between the two non-reflex corners that aren't neighbors.
+  // But that's the same as the segment from (reflexIdx+2)%4.
+  //
+  // Simpler: project the reflex corner onto the line segment connecting its two non-adjacent
+  // corner in the quad, which is the diagonal opposite to the reflex corner.
+  // The two vertices that are not neighbors of the reflex corner are:
+  // (reflexIdx + 2) % 4 — but that's only one vertex! The opposite vertex.
+  //
+  // Correct approach: The reflex corner's two neighbors are at (reflexIdx+3)%4 and (reflexIdx+1)%4.
+  // The line connecting the two vertices across from the reflex corner (not neighbors) doesn't make
+  // sense because there's only one opposite vertex.
+  //
+  // Actually the correct projection: move the reflex corner to lie on the line segment
+  // connecting the two neighbors (reflexIdx+3)%4 → (reflexIdx+1)%4. This is the chord
+  // that, when the reflex corner lies on it, makes the quad convex (degenerate, but valid).
+
+  const aIdx = (reflexIdx + 3) % 4;
+  const bIdx = (reflexIdx + 1) % 4;
+  const a = quad[aIdx];
+  const b = quad[bIdx];
+  const p = quad[reflexIdx];
+
+  // Project p onto segment a→b
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const dLen2 = dx * dx + dy * dy;
+
+  let t: number;
+  if (dLen2 < 1e-12) {
+    // Both neighbors are at the same point — can't fix convexity
+    return [...quad];
+  } else {
+    t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / dLen2;
+    // Clamp to segment
+    t = Math.max(0, Math.min(1, t));
+  }
+
+  const result = [...quad] as Quadrilateral;
+  result[reflexIdx] = { x: a.x + t * dx, y: a.y + t * dy };
+  return result;
+}

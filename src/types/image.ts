@@ -31,6 +31,7 @@ export interface ImageInfo {
   format: 'png' | 'jpeg';
   width: number;
   height: number;
+  fileName?: string;
 }
 
 export interface ExportState {
