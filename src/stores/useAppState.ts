@@ -12,6 +12,14 @@ export const editingHeight = ref(0);
 export const imageInfo = ref<ImageInfo | null>(null);
 export const previewCanvas = shallowRef<HTMLCanvasElement | null>(null);
 export const adjustedCanvas = shallowRef<HTMLCanvasElement | null>(null);
+export const uncroppedCanvas = shallowRef<HTMLCanvasElement | null>(null);
+export const cropMode = ref<'full' | 'selection'>('full');
+export const warpOffsetX = ref(0);
+export const warpOffsetY = ref(0);
+export const warpContentWidth = ref(0);
+export const warpContentHeight = ref(0);
+export const settingsOpen = ref(true);
+export const downloadLoading = ref(false);
 
 // === Mutable container objects for rAF/high-frequency access ===
 // Using objects so consumers can modify properties without reassigning imports

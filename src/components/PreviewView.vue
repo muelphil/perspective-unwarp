@@ -12,62 +12,60 @@
       </div>
     </div>
 
-    <button
-      v-show="canvasReady"
-      class="download-fab"
-      :disabled="downloadLoading"
-      @click="handleDownload"
-    >
-      <Download :size="22" />
-    </button>
-
-
-    <button class="back-btn" @click="goBack">
-      <ArrowLeft :size="20" />
-    </button>
-
-
-
     <div v-if="downloadLoading" class="download-toast">
       Downloading...
     </div>
 
-    <div v-show="canvasReady" class="aspect-slider-bar">
-      <label class="aspect-label">Aspect Ratio Multiplier</label>
-      <div class="slider-row">
-        <span class="slider-value">{{ aspectRatio.toFixed(2) }}</span>
-        <input
-          type="range"
-          class="aspect-slider"
-          min="0.5"
-          max="1.5"
-          step="0.005"
-          :value="aspectRatio"
-          @input="handleAspectInput"
-        />
+    <!-- Settings Panel -->
+    <div v-if="canvasReady && settingsOpen" class="options-panel">
+      <label class="section-label">Crop Mode</label>
+      <div class="crop-mode-bar">
+        <label class="crop-segment" :class="{ active: cropMode === 'full' }">
+          <input type="radio" value="full" checked v-model="cropMode" @change="handleCropModeChange" />
+          Full Image
+        </label>
+        <label class="crop-segment" :class="{ active: cropMode === 'selection' }">
+          <input type="radio" value="selection" v-model="cropMode" @change="handleCropModeChange" />
+          Selection
+        </label>
       </div>
+      <label class="section-label">
+        Aspect Ratio Multiplier: <span class="aspect-value">{{ aspectRatio.toFixed(2) }}</span>
+      </label>
+      <input
+        type="range"
+        class="aspect-slider"
+        min="0.5"
+        max="2.0"
+        step="0.005"
+        :value="aspectRatio"
+        @input="handleAspectInput"
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { shallowRef, ref, onMounted, onBeforeUnmount, watch, nextTick, computed } from 'vue';
-import { Download, ArrowLeft } from 'lucide-vue-next';
+import { Download, Settings } from 'lucide-vue-next';
 import {
   transform, viewport,
   setOnStateChange, resetPanZoom as resetPanZoomStore
 } from '@/stores/useAppState';
 import { initGestureHandlers } from '@/composables/useGestureHandling';
 import { appConfig } from '@/config/appConfig';
-import { currentView, imageInfo, previewCanvas, adjustedCanvas } from '@/stores/useAppState';
-import { perspectiveWarp, downloadResult } from '@/composables/usePerspectiveWarp';
+import {
+  currentView, imageInfo, previewCanvas, adjustedCanvas,
+  uncroppedCanvas, cropMode, settingsOpen, downloadLoading,
+  warpOffsetX, warpOffsetY, warpContentWidth, warpContentHeight
+} from '@/stores/useAppState';
+import { perspectiveWarp, downloadResult, cropPreview } from '@/composables/usePerspectiveWarp';
 
 const containerRef = shallowRef<HTMLElement | null>(null);
 const mainCanvas = shallowRef<HTMLCanvasElement | null>(null);
 const canvasReady = ref(false);
 const isWarping = ref(false);
 const progress = ref(0);
-const downloadLoading = ref(false);
 const zoomText = ref('100%');
 const aspectRatio = ref(1.0);
 
@@ -87,7 +85,7 @@ function getBaseScale(): number {
   if (!previewW || !previewH) return 1;
   const pad = 24;
   const availW = cw - pad * 2;
-  const availH = ch - pad * 2 - 120;
+  const availH = ch - pad * 2 - 84;
   return Math.min(availW / previewW, availH / previewH, 1);
 }
 
@@ -128,7 +126,7 @@ function renderCanvas() {
   const imgH = previewH * scale;
   const pad = 24;
   const availW = w - pad * 2;
-  const availH = h - pad * 2 - 120;
+  const availH = h - pad * 2 - 100;
   const baseW = previewW * baseScale;
   const baseH = previewH * baseScale;
   const baseX = (w - baseW) / 2;
@@ -172,9 +170,6 @@ function leavePreview() {
   transform.panY = savedPanY;
 }
 
-function goBack() {
-  currentView.value = 'edit';
-}
 
 function handleAspectInput(e: Event) {
   const val = parseFloat((e.target as HTMLInputElement).value);
@@ -212,6 +207,7 @@ async function runWarp() {
   isWarping.value = true;
   progress.value = 0;
   aspectRatio.value = 1.0;
+  settingsOpen.value = true;
   adjustedCanvas.value = null;
 
   const result = await perspectiveWarp((pct) => {
@@ -222,8 +218,14 @@ async function runWarp() {
   canvasReady.value = !!result;
 
   if (result) {
-    previewW = result.canvas.width;
-    previewH = result.canvas.height;
+    uncroppedCanvas.value = result.canvas;
+    warpOffsetX.value = result.offsetX;
+    warpOffsetY.value = result.offsetY;
+    warpContentWidth.value = result.contentWidth;
+    warpContentHeight.value = result.contentHeight;
+    cropPreview(false);
+    previewW = previewCanvas.value!.width;
+    previewH = previewCanvas.value!.height;
   }
 
   await nextTick();
@@ -234,6 +236,17 @@ async function handleDownload() {
   downloadLoading.value = true;
   await downloadResult(imageInfo.value!.format);
   downloadLoading.value = false;
+}
+
+window.addEventListener('app-download', handleDownload);
+
+function handleCropModeChange() {
+  cropPreview(false);
+  previewW = previewCanvas.value!.width;
+  previewH = previewCanvas.value!.height;
+  resetPanZoomStore();
+  applyAspectRatio();
+  scheduleRender();
 }
 
 let cleanupGestures: (() => void) | null = null;
@@ -248,7 +261,7 @@ onMounted(async () => {
     cleanupGestures = initGestureHandlers(container, {
       imageWidth: () => previewW,
       imageHeight: () => previewH,
-      bottomOffset: 120,
+      bottomOffset: 116,
       quadMode: false
     });
     setOnStateChange(scheduleRender);
@@ -347,148 +360,97 @@ watch(
   overflow: hidden;
 }
 
-.download-fab {
+/* === Options Panel === */
+
+.options-panel {
   position: fixed;
-  bottom: calc(72px + max(16px, env(safe-area-inset-bottom, 16px)));
-  right: 16px;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(28,28,34,0.85);
-  backdrop-filter: blur(12px);
-  color: #9ca3af;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.download-fab:hover {
-  color: #e3e2e7;
-  border-color: rgba(255,255,255,0.15);
-}
-
-.download-fab:active {
-  transform: scale(0.92);
-}
-
-.download-fab:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-
-.zoom-indicator {
-  position: fixed;
-  bottom: calc(72px + 24px + max(16px, env(safe-area-inset-bottom, 16px)));
-  left: 16px;
-  z-index: 50;
-  font-size: 12px;
-  font-weight: 500;
-  color: #5a5d65;
-  background: rgba(28,28,34,0.6);
-  padding: 4px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(255,255,255,0.06);
-}
-
-.download-toast {
-  position: fixed;
-  bottom: calc(72px + 80px + max(16px, env(safe-area-inset-bottom, 16px)));
+  bottom: calc(64px + max(16px, env(safe-area-inset-bottom, 16px)));
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(28,28,34,0.9);
-  backdrop-filter: blur(12px);
-  color: #bfc0c3;
-  font-size: 13px;
-  padding: 8px 16px;
-  border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.08);
-  z-index: 60;
-}
-
-.back-btn {
-  position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 16px);
-  left: 16px;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(28,28,34,0.85);
-  backdrop-filter: blur(12px);
-  color: #9ca3af;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.back-btn:hover {
-  color: #e3e2e7;
-  border-color: rgba(255,255,255,0.15);
-}
-
-.back-btn:active {
-  transform: scale(0.92);
-}
-
-.aspect-slider-bar {
-  position: fixed;
-  bottom: calc(72px + max(16px, env(safe-area-inset-bottom, 16px)));
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
+  width: calc(100% - 40px);
   max-width: 480px;
-  z-index: 50;
+  z-index: 90;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 0 72px;
+  gap: 8px;
+  padding: 14px;
+  background: rgba(28, 28, 34, 0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  box-sizing: border-box;
 }
 
-.aspect-label {
-  font-size: 11px;
+@media (min-width: 769px) {
+  .options-panel {
+    left: auto;
+    transform: none;
+    bottom: calc(60px + max(16px, env(safe-area-inset-bottom, 16px)));
+    left: 32px;
+    width: 280px;
+  }
+}
+
+/* === Section labels === */
+
+.section-label {
+  font-size: 10px;
   font-weight: 500;
   color: #5a5d65;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
+  width: 100%;
 }
 
-.slider-row {
+/* === Crop mode segmented control === */
+
+.crop-mode-bar {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+}
+
+.crop-segment {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  background: rgba(28,28,34,0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 12px;
-  padding: 4px 12px;
+  justify-content: center;
+  padding: 7px 8px;
+  background: transparent;
+  color: #7a7d85;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+  text-align: center;
 }
 
-.slider-value {
-  font-size: 12px;
-  font-weight: 600;
-  color: #7a7d85;
-  min-width: 36px;
-  text-align: right;
+.crop-segment.active {
+  background: rgba(255, 255, 255, 0.10);
+  color: #e3e2e7;
+}
+
+.crop-segment input[type="radio"] {
+  display: none;
+}
+
+/* === Aspect slider === */
+
+.aspect-value {
   font-variant-numeric: tabular-nums;
+  color: #7a7d85;
 }
 
 .aspect-slider {
-  flex: 1;
+  width: 100%;
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
   border-radius: 2px;
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.1);
   outline: none;
   cursor: pointer;
 }
@@ -501,7 +463,7 @@ watch(
   border-radius: 50%;
   background: #e3e2e7;
   border: 2px solid #141418;
-  box-shadow: 0 1px 6px rgba(0,0,0,0.5);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
 
@@ -511,13 +473,28 @@ watch(
   border-radius: 50%;
   background: #e3e2e7;
   border: 2px solid #141418;
-  box-shadow: 0 1px 6px rgba(0,0,0,0.5);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
 
 .aspect-slider::-moz-range-track {
   height: 4px;
   border-radius: 2px;
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.download-toast {
+  position: fixed;
+  bottom: calc(180px + max(16px, env(safe-area-inset-bottom, 16px)));
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(28, 28, 34, 0.9);
+  backdrop-filter: blur(12px);
+  color: #bfc0c3;
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 60;
 }
 </style>

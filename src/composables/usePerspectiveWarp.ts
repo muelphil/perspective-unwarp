@@ -1,6 +1,7 @@
 import {
   originalImage, editingImage, imageInfo, previewCanvas, adjustedCanvas,
-  quad, editingWidth, editingHeight, setQuadToBounds
+  quad, editingWidth, editingHeight, setQuadToBounds,
+  uncroppedCanvas, cropMode, warpOffsetX, warpOffsetY, warpContentWidth, warpContentHeight
 } from '@/stores/useAppState';
 import { computeHomography } from '@/core/perspective/homography';
 import { warpImageOptimized, type WarpResult } from '@/core/perspective/warp';
@@ -59,6 +60,31 @@ export async function perspectiveWarp(progressCallback?: (pct: number) => void):
   return result;
 }
 
+export function cropPreview(resetAspect = true): void {
+  if (!uncroppedCanvas.value) return;
+
+  const uncropped = uncroppedCanvas.value;
+  const ox = warpOffsetX.value;
+  const oy = warpOffsetY.value;
+  const cw = warpContentWidth.value;
+  const ch = warpContentHeight.value;
+
+  if (cropMode.value === 'selection' && cw > 0 && ch > 0) {
+    const out = document.createElement('canvas');
+    out.width = cw;
+    out.height = ch;
+    const ctx = out.getContext('2d')!;
+    ctx.drawImage(uncropped, Math.round(ox), Math.round(oy), cw, ch, 0, 0, cw, ch);
+    previewCanvas.value = out;
+  } else {
+    previewCanvas.value = uncropped;
+  }
+
+  if (resetAspect) {
+    adjustedCanvas.value = null;
+  }
+}
+
 export async function downloadResult(format: 'png' | 'jpeg'): Promise<void> {
   const canvas = adjustedCanvas.value || previewCanvas.value;
   if (!canvas) return;
@@ -79,15 +105,38 @@ export async function downloadResult(format: 'png' | 'jpeg'): Promise<void> {
     const blob = await canvasToBlob(exportCanvas, format);
     const ext = format === 'png' ? 'png' : 'jpg';
     const url = URL.createObjectURL(blob);
+    const filename = `perspective-corrected.${ext}`;
 
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `perspective-corrected.${ext}`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    // On touch devices, a.click() on transient <a> elements can be silently blocked
+    // by iOS Safari and some Android browsers. Use a more robust approach:
+    // create anchor, dispatch click in a trusted event context.
+    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    if (isTouchDevice) {
+      // Convert blob to base64 data URL for maximum mobile compatibility
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const dataUrl = reader.result as string;
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+        }, 100);
+      };
+      reader.readAsDataURL(blob);
+    } else {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
   } catch {
     // Silently fail
   }

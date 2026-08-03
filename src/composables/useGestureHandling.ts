@@ -6,7 +6,8 @@ import { appConfig } from '@/config/appConfig';
 import {
   clampPointInsideImage,
   getEdgeUnitNormal,
-  isQuadrilateralSelfIntersecting
+  isQuadrilateralSelfIntersecting,
+  slideEdgeCorners
 } from '@/core/perspective/geometry';
 
 interface Point { x: number; y: number; }
@@ -254,24 +255,39 @@ export function initGestureHandlers(canvasEl: HTMLElement, opts: GestureOptions)
 
         const a_ = quad[edgeIdx];
         const b_ = quad[(edgeIdx + 1) % 4];
-        const normal = getEdgeUnitNormal(quad as any, edgeIdx);
+        const normal = getEdgeUnitNormal(quad as Quadrilateral, edgeIdx);
 
         const midX = (a_.x + b_.x) / 2;
         const midY = (a_.y + b_.y) / 2;
-
         const perpDist = (img.x - midX) * normal.x + (img.y - midY) * normal.y;
 
-        quad[edgeIdx].x += normal.x * perpDist;
-        quad[edgeIdx].y += normal.y * perpDist;
-        quad[(edgeIdx + 1) % 4].x += normal.x * perpDist;
-        quad[(edgeIdx + 1) % 4].y += normal.y * perpDist;
+        const [newCornerI, newCornerJ] = slideEdgeCorners(quad as Quadrilateral, edgeIdx, perpDist);
 
-        const clampedA = clampPointInsideImage(quad[edgeIdx], imageWidth(), imageHeight());
-        quad[edgeIdx].x = clampedA.x;
-        quad[edgeIdx].y = clampedA.y;
-        const clampedB = clampPointInsideImage(quad[(edgeIdx + 1) % 4], imageWidth(), imageHeight());
-        quad[(edgeIdx + 1) % 4].x = clampedB.x;
-        quad[(edgeIdx + 1) % 4].y = clampedB.y;
+        // 3b: If either corner would go out of image bounds, reject move entirely
+        const iw = imageWidth();
+        const ih = imageHeight();
+        const inBounds =
+          newCornerI.x >= 0 && newCornerI.y >= 0 && newCornerI.x <= iw && newCornerI.y <= ih &&
+          newCornerJ.x >= 0 && newCornerJ.y >= 0 && newCornerJ.x <= iw && newCornerJ.y <= ih;
+
+        if (inBounds) {
+          // Build candidate quad
+          const candidate = [
+            { ...quad[0] }, { ...quad[1] }, { ...quad[2] }, { ...quad[3] }
+          ];
+          candidate[edgeIdx].x = newCornerI.x;
+          candidate[edgeIdx].y = newCornerI.y;
+          candidate[(edgeIdx + 1) % 4].x = newCornerJ.x;
+          candidate[(edgeIdx + 1) % 4].y = newCornerJ.y;
+
+          // 3a: Self-intersection check rejects edge overlap
+          if (!isQuadrilateralSelfIntersecting(candidate as Quadrilateral)) {
+            quad[edgeIdx].x = newCornerI.x;
+            quad[edgeIdx].y = newCornerI.y;
+            quad[(edgeIdx + 1) % 4].x = newCornerJ.x;
+            quad[(edgeIdx + 1) % 4].y = newCornerJ.y;
+          }
+        }
 
       } else if (interaction === 'pan') {
         const dx = ptr.x - _pan._screenX;

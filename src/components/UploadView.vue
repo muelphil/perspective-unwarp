@@ -13,7 +13,8 @@
       >
         <Upload class="upload-icon" :size="48" />
         <span class="upload-label">Upload Image</span>
-        <span class="upload-hint">tap to browse or drag &amp; drop</span>
+        <span class="upload-hint" v-if="isTouchDevice">tap to select an image</span>
+        <span class="upload-hint" v-else>drag &amp; drop or tap to browse</span>
       </div>
 
       <input
@@ -33,6 +34,7 @@ import { useImageLoader } from '@/composables/useImageLoader';
 import { setImage } from '@/stores/useAppState';
 
 const { isDragging, fileInput, handleFileSelect, triggerFileInput, handleDragLeave, handleDragOver } = useImageLoader();
+const isTouchDevice = typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
 
 async function handleDrop(e: DragEvent) {
   e.preventDefault();
