@@ -1,5 +1,19 @@
-# Vue 3 + Vite
+# Perspective Unwarper
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+A web app that corrects perspective distortion in photos: drag four corners onto a document or picture, check the
+preview, and download the straightened image. You can keep the full image or crop it to the selection.
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+**Try it: [philipmueller.dev/perspective-unwarp](https://philipmueller.dev/perspective-unwarp/)**
+
+## Development
+
+Built with Vue 3, TypeScript and Vite.
+
+```bash
+npm install
+npm run dev            # http://localhost:5173
+npm run build:website  # build for philipmueller.dev/perspective-unwarp/, into docs/
+```
+
+[philipmueller.dev](https://github.com/muelphil/personalwebsite) builds the `master` branch every night and with each of
+its own deploys.

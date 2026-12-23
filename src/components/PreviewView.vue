@@ -19,13 +19,13 @@
     <!-- Settings Panel -->
     <div v-if="canvasReady && settingsOpen" class="options-panel">
       <label class="section-label">Crop Mode</label>
-      <div class="crop-mode-bar">
+       <div class="crop-mode-bar">
         <label class="crop-segment" :class="{ active: cropMode === 'full' }">
-          <input type="radio" value="full" checked v-model="cropMode" @change="handleCropModeChange" />
+          <input type="radio" value="full" v-model="cropMode" />
           Full Image
         </label>
         <label class="crop-segment" :class="{ active: cropMode === 'selection' }">
-          <input type="radio" value="selection" v-model="cropMode" @change="handleCropModeChange" />
+          <input type="radio" value="selection" v-model="cropMode" />
           Selection
         </label>
       </div>
@@ -246,6 +246,16 @@ function handleCropModeChange() {
   applyAspectRatio();
   scheduleRender();
 }
+
+watch(cropMode, () => {
+  // Debounce to handle the case where both radios may fire on a group toggle
+  if (cropModeTimer) clearTimeout(cropModeTimer);
+  cropModeTimer = setTimeout(() => {
+    handleCropModeChange();
+  }, 10);
+});
+
+let cropModeTimer: ReturnType<typeof setTimeout> | null = null;
 
 let cleanupGestures: (() => void) | null = null;
 let rafId = 0;

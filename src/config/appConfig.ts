@@ -4,7 +4,7 @@ export const appConfig = {
     cornerRadius: 12,
     handleSize: 24,
     maskOpacity: 0.45,
-    magnifierZoom: 3,
+    magnifierZoom: 2,
     magnifierSizeRatio: 0.25
   },
   editing: {
