@@ -15,5 +15,4 @@ npm run dev            # http://localhost:5173
 npm run build:website  # build for philipmueller.dev/perspective-unwarp/, into docs/
 ```
 
-[philipmueller.dev](https://github.com/muelphil/personalwebsite) builds the `master` branch every night and with each of
-its own deploys.
+A push to `master` publishes it with GitHub Pages.
